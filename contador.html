@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contador hacia el 25 de agosto</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #1e1b4b, #4c1d95, #7c3aed);
+    color: white;
+    text-align: center;
+    padding: 20px;
+  }
+  .card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 30px 24px;
+    max-width: 420px;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  h1 {
+    font-size: 1.2rem;
+    font-weight: 500;
+    opacity: 0.85;
+    margin-bottom: 8px;
+    word-wrap: break-word;
+  }
+  .fecha {
+    font-size: 0.95rem;
+    opacity: 0.6;
+    margin-bottom: 24px;
+    word-wrap: break-word;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+  .box {
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 10px 4px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .num {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-top: 4px;
+    letter-spacing: 0.03em;
+  }
+  .mensaje {
+    margin-top: 20px;
+    font-size: 1rem;
+    font-weight: 600;
+    word-wrap: break-word;
+  }
+  .frase {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    font-size: 0.95rem;
+    font-style: italic;
+    opacity: 0.85;
+    word-wrap: break-word;
+  }
+  .oculto {
+    display: none;
+  }
+  input[type="password"] {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.1);
+    color: white;
+    font-size: 1rem;
+    text-align: center;
+    outline: none;
+  }
+  input[type="password"]::placeholder {
+    color: rgba(255,255,255,0.5);
+  }
+  button {
+    margin-top: 14px;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #7c3aed;
+    color: white;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #6d28d9;
+  }
+  .error {
+    color: #fca5a5;
+    margin-top: 10px;
+    font-size: 0.9rem;
+    min-height: 1.2em;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <div id="pantalla-clave">
+    <h1>Contador para el 25 de agosto</h1>
+    <div class="fecha">Ingresa la contraseña para ver cuánto falta</div>
+    <input type="password" id="clave" placeholder="Contraseña">
+    <button onclick="verificarClave()">Entrar</button>
+    <div class="error" id="error-clave"></div>
+  </div>
+
+  <div id="pantalla-contador" class="oculto">
+    <h1>⏳ Faltan para el 25 de agosto</h1>
+    <div class="fecha" id="fecha-objetivo"></div>
+    <div class="grid">
+      <div class="box">
+        <div class="num" id="dias">0</div>
+        <div class="label">Días</div>
+      </div>
+      <div class="box">
+        <div class="num" id="horas">0</div>
+        <div class="label">Horas</div>
+      </div>
+      <div class="box">
+        <div class="num" id="minutos">0</div>
+        <div class="label">Min</div>
+      </div>
+      <div class="box">
+        <div class="num" id="segundos">0</div>
+        <div class="label">Seg</div>
+      </div>
+    </div>
+    <div class="mensaje" id="mensaje"></div>
+    <div class="frase" id="frase-dia"></div>
+  </div>
+
+</div>
+
+<script>
+  // Cambia el año aquí si quieres apuntar a otro 25 de agosto
+  const objetivo = new Date(2026, 7, 25, 0, 0, 0); // 25 de agosto de 2026
+  document.getElementById('fecha-objetivo').textContent =
+    objetivo.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  const CONTRASENA = 'δ';
+  let intervalo = null;
+
+  function verificarClave() {
+    const valor = document.getElementById('clave').value.trim().toLowerCase();
+    if (valor === CONTRASENA) {
+      document.getElementById('pantalla-clave').classList.add('oculto');
+      document.getElementById('pantalla-contador').classList.remove('oculto');
+      const frase = fraseDelDia();
+      const fraseEl = document.getElementById('frase-dia');
+      if (frase) {
+        fraseEl.textContent = frase;
+        fraseEl.classList.remove('oculto');
+      } else {
+        fraseEl.classList.add('oculto');
+      }
+      actualizar();
+      intervalo = setInterval(actualizar, 1000);
+    } else {
+      document.getElementById('error-clave').textContent = 'Contraseña incorrecta, intenta de nuevo';
+    }
+  }
+
+  document.getElementById('clave').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') verificarClave();
+  });
+
+  // Lista de frases: pon aquí las que quieras, se van rotando una por día
+  const FRASES = [
+    `Hoy empieza la cuenta. No sé si voy a ser bueno contando días, pero contigo todo se siente más fácil.`,
+    `Me pregunté si tú también piensas en cosas sin sentido mientras te bañas.`,
+    `Hoy no pasó nada especial, solo, te sigo extrañando.`,
+    `Te extraño así bien mucho que voy a explotar.`,
+    `A veces me pregunto si te acuerdas de las mismas tonterías que yo.`,
+    `Hoy me desperté estando dormido pero deje de estar dormido cuando me desperté ksksjs ns ni que digo.`,
+    `No sé por qué, pero pensar en ti me da más hambre.`,
+    `Cada día más cerca de volver a autolavado Moctezuma 24 horas.`,
+    `Si fueras una canción, serías de esas que no puedo dejar de escuchar, oye si cierto no tengo el spotyfi primium.`,
+    `Eres más difícil de entender que un mapa sin calles pero te voy a descifrar aunque sea sin GPS.`,
+    `Eres como el wifi: cuando no estás, todo se siente lento.`,
+    `Si fueras un videojuego, serías the Legends of zelda, nunca lo e querido terminar.`,
+    `Eres como la, el sol es cuando tú, brillas como, el sol si el los paneles solares. Como era?`,
+    `Si fueras un sabor de helados, no lo encontrarían porque todos los compraría yo.`,
+    `Hoy se me antojo sushi y pizza pero como no hay aquí cerca supongo que no podre.`,
+    `Me distraje pensando en cómo te verías en este momento (de seguro bien chiclebomba).`,
+    `A veces te imagino haciendo tu tareita y tus cositas pero me enojo porque nunca quieres que te ayudeeeee.`,
+    `Hoy me quedé viendo el cielo y pensé que sería bonito que estuvieras aquí también.`,
+    `Me pregunté si tú también guardas conversaciones en la cabeza.`,
+    `Hay días en los que no tengo nada que decirte, pero igual quiero hablartem.`,
+    `A veces pienso en ti y se me olvida lo que iba a hacer.`,
+    `Hoy paso un día más, eso significa que te veo en menos tiempo, pero aún te sigo extrañando.`,
+    `Me di cuenta de que pienso en ti más de lo que creo.`,
+    `A veces me pregunto si sabes lo mucho que te pienso.`,
+    `No sé si esto es un contador de días o una excusa para pensar en ti.`,
+    `Hoy no tengo nada importante que decir, pero quería decírtelo.`,
+    `Me imagino que te reíste hoy y eso me basta.`,
+    `No sé qué día es, pero sé que estoy más cerca de verte.`,
+    `Cada día que pasa, tengo una razón más para extrañarte.`,
+    `No es que no haya nada que hacer, es que siempre prefiero pensar en ti.`,
+    `El tiempo pasa, pero lo que siento por ti no se mueve ni un centímetro (ni milímetro (ni manómetro)).`,
+    `A veces creo que te extraño más de lo que debería.`,
+    `Ya casiiiiii y no sé qué voy a decirte primero.`,
+    `Feeeliiiz cumpleañooos moooor solo digo edom porque por aqui no puedo escribir tanto pero te amo mucho.`,
+    `Llegó el día. Te veo pronto. Y sí, te extrañé.`
+  ];
+
+  function fraseDelDia() {
+    const inicio = new Date(2026, 6, 21); // las frases empiezan a rotar el 21 de julio
+    const ahora = new Date();
+    if (ahora < inicio) return ""; // antes del 21 de julio no se muestra frase
+    const diasPasados = Math.floor((ahora - inicio) / (1000 * 60 * 60 * 24));
+    const indice = Math.min(diasPasados, FRASES.length - 1);
+    return FRASES[indice];
+  }
+
+  function actualizar() {
+    const ahora = new Date();
+    const diff = objetivo - ahora;
+
+    if (diff <= 0) {
+      document.getElementById('mensaje').textContent = '¡Hoy es el día! 🎉';
+      document.getElementById('dias').textContent = '0';
+      document.getElementById('horas').textContent = '0';
+      document.getElementById('minutos').textContent = '0';
+      document.getElementById('segundos').textContent = '0';
+      return;
+    }
+
+    const dias = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const horas = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutos = Math.floor((diff / (1000 * 60)) % 60);
+    const segundos = Math.floor((diff / 1000) % 60);
+
+    document.getElementById('dias').textContent = dias;
+    document.getElementById('horas').textContent = horas;
+    document.getElementById('minutos').textContent = minutos;
+    document.getElementById('segundos').textContent = segundos;
+    document.getElementById('mensaje').textContent = '';
+  }
+
+</script>
+
+</body>
+</html>
